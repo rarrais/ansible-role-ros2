@@ -1,7 +1,7 @@
 ---
 # sudo apt update && sudo apt install curl gnupg2 lsb-release
 - name: Install dependencies for setting up sources
-  apt:
+  ansible.builtin.apt:
     name: "{{ packages }}"
     update_cache: yes
   vars:
@@ -12,20 +12,20 @@
 
 # curl -s https://raw.githubusercontent.com/ros/rosdistro/master/ros.asc | sudo apt-key add -
 - name: Setup ROS2 keys
-  apt_key:
+  ansible.builtin.apt_key:
     url: "{{ ros2_gpg_key_url }}"
     state: present
 
 # sudo sh -c 'echo "deb [arch=amd64,arm64] http://packages.ros.org/ros2/ubuntu `lsb_release -cs` main" > /etc/apt/sources.list.d/ros2-latest.list'
 - name: Setup ROS2 sources
-  apt_repository:
-    repo: "deb {{ ros2_repository_url }} {{ ansible_distribution_release }} main"
+  ansible.builtin.apt_repository:
+    repo: "deb {{ ros2_repository_url }} {{ ansible_facts['distribution_release'] }} main"
     state: present
     filename: ros2-latest
 
 # sudo apt install ros-<distro>-ros-base
 - name: Install ROS2
-  apt:
+  ansible.builtin.apt:
     name: "{{ packages }}"
     update_cache: yes
   vars:
@@ -34,22 +34,22 @@
 
 # echo "source /opt/ros/<distro>/setup.bash" >> ~/.bashrc
 - name: Update .bashrc with /opt/ros/<ros_distribution>/setup.bash
-  lineinfile:
+  ansible.builtin.lineinfile:
     path: /home/{{ ros2_user.name }}/.bashrc
     line: source /opt/ros/{{ ros2_distribution }}/setup.bash
 
 # echo "export ROS_DOMAIN_ID=<your_domain_id>" >> ~/.bashrc
 - name: Update .bashrc with ROS_DOMAIN_ID
-  lineinfile:
+  ansible.builtin.lineinfile:
     path: /home/{{ ros2_user.name }}/.bashrc
     line: export ROS_DOMAIN_ID={{ ros2_domain_id }}
 
 # sudo apt install python3-argcomplete
 - name: Install argcomplete (optional)
-  apt:
+  ansible.builtin.apt:
     name: python3-argcomplete
   when: install_argcomplete
 
 - name: Install colcon to build packages
-  apt:
+  ansible.builtin.apt:
     name: python3-colcon-common-extensions
